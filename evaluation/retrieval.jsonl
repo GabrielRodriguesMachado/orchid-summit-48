@@ -1,0 +1,143 @@
+{"query": "diferença entre Get Clássica e Get Smart", "expected": ["solucoes-get-smart", "todas-as-maquininhas", "in-person-payments", "maquininha/aluguel", "produtos-fisicos"]}
+{"query": "preciso de conta bancária para receber vendas via Pix", "expected": ["como-habilitar-pix-pelo-portal", "como-habilitar-e-vender-com-pix-no-get-tap"]}
+{"query": "como funciona a antecipação de recebíveis", "expected": ["como-antecipar-sua-vendas", "antecipacao-automatica"]}
+{"query": "em quantas parcelas posso vender no crediário", "expected": ["crediario"]}
+{"query": "vender pelo WhatsApp com Link de Pagamento", "expected": ["/link-de-pagamento/", "descontinuacao-whatsapp-business"]}
+{"query": "como configurar o Wi-Fi na maquininha", "expected": ["wi-fi"]}
+{"query": "solução para o erro ADQ 4-91 na maquininha", "expected": ["erro-adq-4-91"]}
+{"query": "como estornar uma venda na maquininha", "expected": ["como-estornar-uma-venda-na-maquininha"]}
+{"query": "tarifa de inatividade da Get Conta", "expected": ["tarifa-de-inatividade"]}
+{"query": "limites diários de saque e transferência da Get Conta", "expected": ["limites-diarios"]}
+{"query": "quando a recarga de celular será descontinuada", "expected": ["sobre-o-desligamento-da-recarga"]}
+{"query": "prazo para enviar os documentos de defesa de chargeback", "expected": ["sobre-o-chargeback"]}
+{"query": "quais são os planos de recebimento reduzido", "expected": ["plano-de-recebimento-reduzido"]}
+{"query": "em quais máquinas e bandeiras o conversor de moedas está disponível", "expected": ["/conversor-de-moedas/"]}
+{"query": "como emitir carta status de uma venda negada", "expected": ["carta-status"]}
+{"query": "como pedir uma maquininha adicional", "expected": ["maquininha-adicional"]}
+{"query": "o que é o Get Tap e em quais celulares funciona", "expected": ["o-que-e-o-get-tap"]}
+{"query": "quem pode abrir uma Get Conta", "expected": ["o-que-e-a-get-conta", "duvidas"]}
+{"query": "como trocar o domicílio bancário", "expected": ["domicilio-bancario"]}
+{"query": "como redefinir a senha do aplicativo Getnet Brasil", "expected": ["redefinir-a-senha"]}
+{"query": "como cancelar uma venda no Portal Minha Conta", "expected": ["como-cancelar-minhas-vendas"]}
+{"query": "o que é a Reserva Financeira da Getnet", "expected": ["reserva-financeira/reserva-financeira", "antecipacao-reserva-financeira"]}
+{"query": "como habilitar vale refeição e vale alimentação na maquininha", "expected": ["como-habilitar-vale-refeicao"]}
+{"query": "o que é a DIRF", "expected": ["dirf"]}
+{"query": "diferença entre venda autorizada e venda aprovada", "expected": ["autorizada-aprovada", "quais-possiveis-status"]}
+{"query": "erro na leitora NFC ao aproximar o cartão", "expected": ["erro-nfc"]}
+{"query": "como habilitar a antecipação automática pelo aplicativo", "expected": ["antecipacao-automatica-pelo-app"]}
+{"query": "como cancelar a parceria com a Getnet", "expected": ["cancelar-a-parceria"]}
+{"query": "como acompanhar a entrega da maquininha", "expected": ["como-acompanhar-entrega"]}
+{"query": "como funciona o pagamento com Pix por biometria", "expected": ["biometria"]}
+{"query": "o que significa o erro ADQ 1-02", "expected": ["erro-adq-1-02"], "kind": "error_code"}
+{"query": "apareceu 1-02 na maquininha", "expected": ["erro-adq-1-02"], "kind": "error_code"}
+{"query": "o que significa o erro ADQ 1-06", "expected": ["erro-adq-1-06"], "kind": "error_code"}
+{"query": "apareceu 1-06 na maquininha", "expected": ["erro-adq-1-06"], "kind": "error_code"}
+{"query": "o que significa o erro ADQ 1-07", "expected": ["erro-adq-1-07"], "kind": "error_code"}
+{"query": "apareceu 1-07 na maquininha", "expected": ["erro-adq-1-07"], "kind": "error_code"}
+{"query": "o que significa o erro ADQ 1-18", "expected": ["erro-adq-1-18"], "kind": "error_code"}
+{"query": "apareceu 1-18 na maquininha", "expected": ["erro-adq-1-18"], "kind": "error_code"}
+{"query": "o que significa o erro ADQ 1-19", "expected": ["erro-adq-1-19"], "kind": "error_code"}
+{"query": "apareceu 1-19 na maquininha", "expected": ["erro-adq-1-19"], "kind": "error_code"}
+{"query": "o que significa o erro ADQ 1-21", "expected": ["erro-adq-1-21"], "kind": "error_code"}
+{"query": "apareceu 1-21 na maquininha", "expected": ["erro-adq-1-21"], "kind": "error_code"}
+{"query": "o que significa o erro ADQ 1-33", "expected": ["erro-adq-1-33"], "kind": "error_code"}
+{"query": "apareceu 1-33 na maquininha", "expected": ["erro-adq-1-33"], "kind": "error_code"}
+{"query": "o que significa o erro ADQ 1-50", "expected": ["erro-adq-1-50"], "kind": "error_code"}
+{"query": "apareceu 1-50 na maquininha", "expected": ["erro-adq-1-50"], "kind": "error_code"}
+{"query": "o que significa o erro ADQ 1-84", "expected": ["erro-adq-1-84"], "kind": "error_code"}
+{"query": "apareceu 1-84 na maquininha", "expected": ["erro-adq-1-84"], "kind": "error_code"}
+{"query": "o que significa o erro ADQ 1-85", "expected": ["erro-adq-1-85"], "kind": "error_code"}
+{"query": "apareceu 1-85 na maquininha", "expected": ["erro-adq-1-85"], "kind": "error_code"}
+{"query": "o que significa o erro ADQ 1-87", "expected": ["erro-adq-1-87"], "kind": "error_code"}
+{"query": "apareceu 1-87 na maquininha", "expected": ["erro-adq-1-87"], "kind": "error_code"}
+{"query": "o que significa o erro ADQ 3-30", "expected": ["erro-adq-3-30"], "kind": "error_code"}
+{"query": "apareceu 3-30 na maquininha", "expected": ["erro-adq-3-30"], "kind": "error_code"}
+{"query": "o que significa o erro ADQ 4-23", "expected": ["erro-adq-4-23"], "kind": "error_code"}
+{"query": "apareceu 4-23 na maquininha", "expected": ["erro-adq-4-23"], "kind": "error_code"}
+{"query": "o que significa o erro ADQ 4-27", "expected": ["erro-adq-4-27"], "kind": "error_code"}
+{"query": "apareceu 4-27 na maquininha", "expected": ["erro-adq-4-27"], "kind": "error_code"}
+{"query": "o que significa o erro ADQ 4-30", "expected": ["erro-adq-4-30"], "kind": "error_code"}
+{"query": "apareceu 4-30 na maquininha", "expected": ["erro-adq-4-30"], "kind": "error_code"}
+{"query": "o que significa o erro ADQ 4-83", "expected": ["erro-adq-4-83"], "kind": "error_code"}
+{"query": "apareceu 4-83 na maquininha", "expected": ["erro-adq-4-83"], "kind": "error_code"}
+{"query": "o que significa o erro ADQ 4-91", "expected": ["erro-adq-4-91"], "kind": "error_code"}
+{"query": "apareceu 4-91 na maquininha", "expected": ["erro-adq-4-91"], "kind": "error_code"}
+{"query": "o que significa o erro IDL 1-04", "expected": ["erro-idl-1-04"], "kind": "error_code"}
+{"query": "apareceu 1-04 na maquininha", "expected": ["erro-idl-1-04"], "kind": "error_code"}
+{"query": "o que significa o erro IDL 1-08", "expected": ["erro-idl-1-08"], "kind": "error_code"}
+{"query": "apareceu 1-08 na maquininha", "expected": ["erro-idl-1-08"], "kind": "error_code"}
+{"query": "o que significa o erro IDL 1-36", "expected": ["erro-idl-1-36"], "kind": "error_code"}
+{"query": "apareceu 1-36 na maquininha", "expected": ["erro-idl-1-36"], "kind": "error_code"}
+{"query": "erro S-2074", "expected": ["erro-s-2074"], "kind": "error_code"}
+{"query": "erro na leitora NFC ao vender por aproximação", "expected": ["erro-nfc"], "kind": "error_code"}
+{"query": "DIRF", "expected": ["o-que-e-dirf"], "kind": "keyword"}
+{"query": "tarifa de inatividade", "expected": ["o-que-e-tarifa-de-inatividade"], "kind": "keyword"}
+{"query": "carta status", "expected": ["como-emitir-carta-status"], "kind": "keyword"}
+{"query": "PAT", "expected": ["o-que-e-o-pat"], "kind": "keyword"}
+{"query": "MDR", "expected": ["taxas-por-transacao"], "kind": "keyword"}
+{"query": "Pix por biometria", "expected": ["como-utilizo-o-pix-por-biometria"], "kind": "keyword"}
+{"query": "entrega da Get Mini", "expected": ["como-acompanhar-entrega-get-mini"], "kind": "keyword"}
+{"query": "exportar vendas Pix", "expected": ["como-exportar-minhas-vendas-pix"], "kind": "keyword"}
+{"query": "venda desfeita", "expected": ["entenda-o-que-e-venda-autorizada"], "kind": "keyword"}
+{"query": "Conciliador Essencial", "expected": ["sobre-o-conciliador-essencial"], "kind": "keyword"}
+{"query": "recarga de celular", "expected": ["sobre-o-desligamento-da-recarga"], "kind": "keyword"}
+{"query": "pagamento pelo WhatsApp Business", "expected": ["descontinuacao-whatsapp-business"], "kind": "keyword"}
+{"query": "Plano de Recebimento Reduzido", "expected": ["plano-de-recebimento-reduzido"], "kind": "keyword"}
+{"query": "trocar domicílio bancário", "expected": ["como-trocar-o-domicilio-bancario", "como-atualizar-seus-dados-de-domicilio"], "kind": "keyword"}
+{"query": "TEF", "expected": ["ofertas-tef-getnet"], "kind": "keyword"}
+{"query": "split de pagamento", "expected": ["/split/"], "kind": "keyword"}
+{"query": "habilitar VA e VR", "expected": ["vale-refeicao"], "kind": "keyword"}
+{"query": "antecipar a reserva financeira", "expected": ["antecipacao-reserva-financeira"], "kind": "keyword"}
+{"query": "plugins de e-commerce", "expected": ["plugins-digitais-que-a-getnet-trabalha"], "kind": "keyword"}
+{"query": "Wi-Fi da maquininha", "expected": ["como-configurar-o-wi-fi"], "kind": "keyword"}
+{"query": "conversor de moedas", "expected": ["conversor-de-moedas"], "kind": "keyword"}
+{"query": "pedir maquininha adicional", "expected": ["como-pedir-uma-maquininha-adicional"], "kind": "keyword"}
+{"query": "esqueci a senha do aplicativo", "expected": ["como-redefinir-a-senha-aplicativo"], "kind": "keyword"}
+{"query": "Getpay", "expected": ["habilitar-getpay"], "kind": "keyword"}
+{"query": "crediário", "expected": ["/crediario/"], "kind": "keyword"}
+{"query": "antifraude", "expected": ["/antifraude/"], "kind": "keyword"}
+{"query": "Get Checkout", "expected": ["/getcheckout/"], "kind": "keyword"}
+{"query": "GetStore", "expected": ["/getstore/"], "kind": "keyword"}
+{"query": "Eye Getnet", "expected": ["/eye/"], "kind": "keyword"}
+{"query": "pagamento recorrente assinatura", "expected": ["pagamentos-recorrentes"], "kind": "keyword"}
+{"query": "limite diário de transferência", "expected": ["limites-diarios"], "kind": "keyword"}
+{"query": "previsão do tempo em Porto Alegre amanhã", "expected": [], "kind": "unrelated"}
+{"query": "cotação do euro hoje", "expected": [], "kind": "unrelated"}
+{"query": "resultado do jogo do Grêmio ontem", "expected": [], "kind": "unrelated"}
+{"query": "receita de bolo de cenoura", "expected": [], "kind": "unrelated"}
+{"query": "como cancelar a assinatura da Netflix", "expected": [], "kind": "unrelated"}
+{"query": "qual é a capital da Austrália", "expected": [], "kind": "unrelated"}
+{"query": "asdf qwer zxcv", "expected": [], "kind": "unrelated"}
+{"query": "melhor celular para comprar este ano", "expected": [], "kind": "unrelated"}
+{"query": "como tirar passaporte", "expected": [], "kind": "unrelated"}
+{"query": "quem ganhou a Copa do Mundo de 2022", "expected": [], "kind": "unrelated"}
+{"query": "letra do hino nacional brasileiro", "expected": [], "kind": "unrelated"}
+{"query": "horário de funcionamento do shopping Iguatemi", "expected": [], "kind": "unrelated"}
+{"query": "taxas da maquininha da Stone", "expected": [], "kind": "uncovered"}
+{"query": "como declarar o imposto de renda do MEI", "expected": [], "kind": "uncovered"}
+{"query": "preço da ação da Getnet na bolsa hoje", "expected": [], "kind": "uncovered"}
+{"query": "integração da Getnet com o SAP Business One", "expected": [], "kind": "uncovered"}
+{"query": "a Getnet aceita pagamento em Bitcoin", "expected": [], "kind": "uncovered"}
+{"query": "multa de fidelidade ao cancelar o contrato com a Getnet", "expected": [], "kind": "uncovered"}
+{"query": "rendimento do saldo parado na Get Conta", "expected": [], "kind": "uncovered"}
+{"query": "maquininha Getnet com leitor de código de barras", "expected": [], "kind": "uncovered"}
+{"query": "a Getnet tem vagas de emprego abertas", "expected": [], "kind": "uncovered"}
+{"query": "a Getnet tem cartão de crédito empresarial", "expected": [], "kind": "uncovered"}
+{"query": "o que fazer em caso de roubo ou furto da maquininha", "expected": [], "kind": "uncovered"}
+{"query": "a Getnet oferece consórcio", "expected": [], "kind": "uncovered"}
+{"query": "Which countries does the Getnet Regional API cover with a single integration?", "expected": ["our-solutions/omnichannel"]}
+{"query": "What is Get Checkout Embedded?", "expected": ["our-solutions/online-payments"]}
+{"query": "What does the Insurance POS cover?", "expected": ["value-added-solutions"]}
+{"query": "Which types of partners does the Getnet partner ecosystem accept, such as paytechs and ISVs?", "expected": ["en/partners"]}
+{"query": "What is the email of the Getnet multinationals sales team?", "expected": ["en/contact", "large-enterprises"]}
+{"query": "Does Getnet integrate payments with a hotel PMS?", "expected": ["industries/travel"]}
+{"query": "What is Dynamic Working Capital?", "expected": ["value-added-solutions", "industries/travel", "large-enterprises"]}
+{"query": "Does Getnet offer buy now, pay later to consumers?", "expected": ["value-added-solutions"]}
+{"query": "Quais países a API regional da Getnet cobre com uma única integração?", "expected": ["our-solutions/omnichannel"]}
+{"query": "O que é o Get Checkout Embedded?", "expected": ["our-solutions/online-payments"]}
+{"query": "O que o seguro Insurance POS cobre?", "expected": ["value-added-solutions"]}
+{"query": "Quais tipos de parceiros o ecossistema de parceiros da Getnet aceita, como paytechs e ISVs?", "expected": ["en/partners"]}
+{"query": "Qual o e-mail do time de vendas da Getnet para multinacionais?", "expected": ["en/contact", "large-enterprises"]}
+{"query": "A Getnet integra pagamentos com o PMS do hotel?", "expected": ["industries/travel"]}
+{"query": "A Getnet oferece compre agora, pague depois?", "expected": ["value-added-solutions"]}
+{"query": "Qual foi o volume total processado pela Getnet em 2025?", "expected": ["corporate/about-us", "produtos-fisicos"]}
