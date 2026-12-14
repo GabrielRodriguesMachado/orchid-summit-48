@@ -4,12 +4,10 @@ import re
 from collections.abc import Sequence
 from hashlib import sha256
 from time import perf_counter
-from typing import cast
 
 import httpx
 from langchain.agents import create_agent
 from langchain.agents.middleware import ToolCallLimitMiddleware
-from langchain.agents.middleware.types import InputAgentState
 from langchain.tools import ToolRuntime, tool
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import BaseMessage, HumanMessage, ToolMessage
@@ -156,9 +154,8 @@ def run(
     )
     if findings is not None:
         message = AFTER_SUPPORT.format(message=message, findings=findings)
-    inputs = [m.model_copy() for m in history]
-    inputs.append(HumanMessage(message))
-    messages = agent.invoke(cast(InputAgentState, {"messages": inputs}), context=context)["messages"][len(inputs) :]
+    inputs = [*(m.model_copy() for m in history), HumanMessage(message)]
+    messages = agent.invoke({"messages": inputs}, context=context)["messages"][len(inputs) :]
     tools = [m for m in messages if isinstance(m, ToolMessage)]
     urls = {item["id"]: item["url"] for m in tools for item in m.artifact or []}
     draft, sources = _draft_and_sources(messages[-1].text, urls)
