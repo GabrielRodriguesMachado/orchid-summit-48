@@ -10,7 +10,7 @@ import pytest
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 
 from app import handoff as h
-from app.common import RequestContext, TicketBrief, connection, local_today
+from app.common import RequestContext, TicketBrief, connection, get_settings, local_today
 from app.handoff import tickets
 
 BRIEF = TicketBrief("merchant_request", "Help", "support", ["support"], "pt")
@@ -283,6 +283,14 @@ def test_req_s16_09_close_of_closed_ticket_calls_no_model(ticket, scripted_model
     with pytest.raises(ValueError, match=ERROR):
         close(ticket, model)
     assert not model.calls
+
+
+def test_req_s16_10_default_model(ticket, monkeypatch, scripted_model):
+    chat = Mock(return_value=scripted_model([AIMessage("Summary")]))
+    monkeypatch.setattr(tickets, "ChatOpenAI", chat)
+    assert close(ticket, None).summary == "Summary"
+    settings = get_settings()
+    chat.assert_called_once_with(model=settings.chat_model, timeout=settings.model_timeout_seconds, max_retries=1)
 
 
 def test_req_s16_10_summary_from_note_and_messages(ticket, monkeypatch, scripted_model):

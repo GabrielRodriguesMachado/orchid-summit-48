@@ -1,8 +1,7 @@
-from contextlib import nullcontext
 from dataclasses import replace
 from datetime import UTC, datetime
 from time import sleep
-from unittest.mock import ANY, AsyncMock, Mock, call
+from unittest.mock import ANY, AsyncMock, MagicMock, Mock, call
 
 import pytest
 
@@ -56,7 +55,8 @@ def ops(http, monkeypatch):
     f.restore.side_effect = lambda text, user: text.strip("[]")
     f.mask.side_effect = lambda text, user, *, secrets: "masked"
     f.fixed.side_effect = lambda kind, sample, **kwargs: kind
-    f.collect.return_value = nullcontext("usage")
+    f.collect.return_value = MagicMock()
+    f.collect.return_value.__enter__.return_value = "usage"
 
     def turn(user, work, *args):
         f.enter(user)
@@ -203,7 +203,9 @@ def test_req_s16_19_close_steps_in_order(ops):
             call.mask("outcome", "owner", secrets=False),
             call.fixed("handoff_closed", "", language="es", ticket_id="id"),
             call.collect("handoff_summary"),
+            call.collect().__enter__(),
             call.resume(ServiceEvent("operator_close", "id", "masked", "op", "handoff_closed"), ctx),
+            call.collect().__exit__(None, None, None),
             call.get_ticket("id"),
             call.save(ctx.request_id, "conversation", "handoff_summary", "usage", ANY),
         ]
@@ -246,6 +248,21 @@ def test_req_s16_21_limits_and_errors(ops, path, key, status):
     ops.turn.side_effect = api.gate.Unavailable
     for response in (ops.client.post(path, json={key: "a"}), ops.client.get(BASE)):
         assert response.status_code == 503 and response.json() == {"detail": "Service unavailable"}
+
+
+@pytest.mark.parametrize(
+    "path,key,event",
+    [
+        (MESSAGE, "text", ServiceEvent("operator_message", "id", "masked", "op")),
+        (CLOSE, "note", ServiceEvent("operator_close", "id", "masked", "op", "handoff_closed")),
+    ],
+)
+def test_req_s16_21_closed_ticket_reaches_resume(ops, path, key, event):
+    ops.get_ticket.side_effect = [T, CLOSED]
+    ops.resume.side_effect = ValueError()
+    response = ops.client.post(path, json={key: "reply"})
+    ops.resume.assert_called_once_with(event, context(response))
+    assert response.status_code == 409 and response.json() == {"detail": "Ticket is not open"}
 
 
 def expired(ops, path, key):

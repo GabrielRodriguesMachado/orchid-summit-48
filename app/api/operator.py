@@ -134,22 +134,22 @@ def detail(ticket_id: str, operator: Operator) -> dict[str, object]:
     return _detail(_ticket(ticket_id), operator.subject)
 
 
-def _writable(ticket_id: str) -> Ticket:
+def _ticket_for_event(ticket_id: str) -> Ticket:
     ticket = _ticket(ticket_id)
-    if ticket.status != "open" or _expire(ticket):
+    if _expire(ticket):
         raise HTTPException(409, "Ticket is not open")
     return ticket
 
 
 def _message(ticket_id: str, text: str, subject: str) -> dict[str, str]:
-    ticket = _writable(ticket_id)
+    ticket = _ticket_for_event(ticket_id)
     masked = pii.mask(text, ticket.user_id, secrets=False)
     _resume(ServiceEvent("operator_message", ticket_id, masked, subject), _context(ticket))
     return {"ticket_id": ticket_id, "status": "open"}
 
 
 def _close(ticket_id: str, note: str, subject: str, start: datetime) -> dict[str, object]:
-    ticket = _writable(ticket_id)
+    ticket = _ticket_for_event(ticket_id)
     context = _context(ticket)
     masked = pii.mask(note, ticket.user_id, secrets=False)
     notice = personality.fixed("handoff_closed", "", language=ticket.brief.language, ticket_id=ticket_id)
