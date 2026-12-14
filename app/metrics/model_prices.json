@@ -1,0 +1,11 @@
+{
+  "reference_date": "2026-12-13",
+  "usd_per_million_tokens": {
+    "gpt-6-luna": {"input": 0.10, "output": 0.50},
+    "claude-haiku-5-5": {"input": 0.10, "output": 0.50},
+    "text-embedding-3-small": {"input": 0.02, "output": 0}
+  },
+  "usd_per_call": {
+    "tavily-search": 0.008
+  }
+}
