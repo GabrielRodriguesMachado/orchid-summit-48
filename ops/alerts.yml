@@ -1,0 +1,33 @@
+groups:
+  - name: getnet-support
+    rules:
+      - alert: ChatLatencyP95High
+        expr: histogram_quantile(0.95, sum by (le) (rate(getnet_chat_latency_seconds_bucket[10m]))) > 25
+        for: 10m
+        labels: {severity: warning}
+        annotations: {summary: "The p95 latency of chat answers is above 25 seconds."}
+      - alert: ChatErrorRateHigh
+        expr: sum(rate(getnet_chat_requests_total{kind="chat", outcome="error"}[10m])) / sum(rate(getnet_chat_requests_total{kind="chat"}[10m])) > 0.05
+        for: 10m
+        labels: {severity: critical}
+        annotations: {summary: "More than 5% of chat requests end with an error."}
+      - alert: SupervisorFailuresHigh
+        expr: sum(rate(getnet_chat_events_total{event="supervisor_failure"}[10m])) / sum(rate(getnet_chat_requests_total{kind="chat"}[10m])) > 0.05
+        for: 10m
+        labels: {severity: warning}
+        annotations: {summary: "No supervisor model gave a verdict for more than 5% of chat requests."}
+      - alert: UnconfirmedRateHigh
+        expr: sum(rate(getnet_chat_events_total{event="unconfirmed"}[10m])) / sum(rate(getnet_chat_requests_total{kind="chat"}[10m])) > 0.10
+        for: 10m
+        labels: {severity: warning}
+        annotations: {summary: "More than 10% of chat answers are the unconfirmed notice."}
+      - alert: OpenTicketWaiting
+        expr: getnet_oldest_ticket_wait_seconds > 3600
+        for: 5m
+        labels: {severity: warning}
+        annotations: {summary: "An open ticket has had no attendant message for more than one hour."}
+      - alert: RouterFallbackHigh
+        expr: sum(rate(getnet_chat_events_total{event="router_fallback"}[10m])) / sum(rate(getnet_chat_requests_total{kind="chat"}[10m])) > 0.05
+        for: 10m
+        labels: {severity: warning}
+        annotations: {summary: "The Router used its fallback classifier for more than 5% of chat requests."}
