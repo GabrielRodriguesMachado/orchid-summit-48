@@ -213,7 +213,7 @@ def poll(url: str, seconds: int, ready: Callable[[dict], bool]):
     while (remaining := deadline - time.monotonic()) > 0:
         try:
             response = httpx.get(url, timeout=remaining)
-        except httpx.ConnectError:
+        except httpx.TransportError:
             pass
         else:
             if response.status_code == 200 and ready(response.json()):
