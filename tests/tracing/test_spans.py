@@ -36,6 +36,7 @@ def exporter(monkeypatch):
     configure(monkeypatch, "http://collector:4318/")
     memory = InMemorySpanExporter()
     monkeypatch.setattr(spans, "OTLPSpanExporter", Mock(return_value=memory))
+    monkeypatch.setattr(spans, "BatchSpanProcessor", Mock(wraps=spans.BatchSpanProcessor))
     tracing.setup()
     yield memory
     tracing.close()
@@ -134,6 +135,7 @@ def test_req_s22_02_no_endpoint_no_spans(monkeypatch, run_graph):
 def test_req_s22_03_provider_and_exporter(exporter):
     tracing.setup()
     spans.OTLPSpanExporter.assert_called_once_with(endpoint="http://collector:4318/v1/traces", timeout=5)
+    spans.BatchSpanProcessor.assert_called_once_with(exporter)
     assert spans._provider is not trace.get_tracer_provider()
     assert spans._provider.resource.attributes["service.name"] == "getnet-support-agents"
 
@@ -281,10 +283,9 @@ def test_req_s22_10_tool_span(finished):
 
 def test_req_s22_11_one_trace_per_request(exporter, run_graph):
     barrier = Barrier(2)
-    ambient = trace.NonRecordingSpan(trace.SpanContext(1, 2, False, trace.TraceFlags.SAMPLED))
 
     def run(request_id):
-        with trace.use_span(ambient), tracing.trace_request(request_id, "POST"):
+        with tracing.trace_request(request_id, "POST"):
             barrier.wait(timeout=5)
             run_graph()
 
@@ -295,7 +296,6 @@ def test_req_s22_11_one_trace_per_request(exporter, run_graph):
     roots = {s.attributes["request_id"]: s.context.trace_id for s in finished if s.name == "request"}
     assert set(roots) == {"one", "two"}
     assert len(set(roots.values())) == 2
-    assert 1 not in roots.values()
     assert Counter(s.attributes["request_id"] for s in finished) == {"one": 7, "two": 7}
     for span in finished:
         assert span.context.trace_id == roots[span.attributes["request_id"]]

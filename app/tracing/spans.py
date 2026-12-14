@@ -11,7 +11,6 @@ from langchain_core.outputs import ChatGeneration, LLMResult
 from langchain_core.tracers.context import register_configure_hook
 from langgraph.errors import GraphInterrupt
 from opentelemetry import trace
-from opentelemetry.context import Context
 from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
 from opentelemetry.sdk.resources import Resource
 from opentelemetry.sdk.trace import TracerProvider
@@ -151,7 +150,6 @@ def trace_request(request_id: str, method: str) -> AbstractContextManager[None]:
 def _request(tracer: trace.Tracer, request_id: str, method: str) -> Iterator[None]:
     span = tracer.start_span(
         "request",
-        context=Context(),
         attributes={
             "request_id": request_id,
             "http.request.method": method,
