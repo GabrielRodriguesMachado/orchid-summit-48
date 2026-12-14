@@ -1,0 +1,34 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.12.19"
+          enable-cache: false
+      - run: uv sync --frozen
+      - id: prepare
+        run: |
+          cp .env.example .env
+          uv run python -m app.cli keys >> .env
+          docker compose up -d --wait db
+          uv run --env-file .env python -m app.cli migrate
+      - run: uv run ruff check .
+      - if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: uv run ruff format --check .
+      - if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: uv run lint-imports
+      - if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: uv run basedpyright
+      - if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: uv run pytest -q --all-specs
+      - if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: uv run python -m evaluation.verify
