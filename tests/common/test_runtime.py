@@ -53,6 +53,7 @@ def test_req_s00_15_guard_prompt_keeps_prompt_and_leak_is_detected():
     assert runtime.leaked("\n ".join(words[1:13]).upper())
     assert not runtime.leaked(" ".join(words[:11]))
     assert not runtime.leaked(" ".join(reversed(words)))
+    assert not runtime.leaked(" ".join(f"Unkept{i}" for i in range(12)))
 
 
 @configured_logs()
