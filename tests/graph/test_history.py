@@ -73,9 +73,13 @@ def test_req_s08_25_marks_and_request_id(chat):
 
 def test_req_s08_26_model_history_is_dialogue_only(chat):
     chat.limit()
-    for n, history in enumerate([[], pair(1), pair(1) + pair(2), [NOTE, *pair(3)]], 1):
+    for n, history in enumerate([[], pair(1), pair(1) + pair(2)], 1):
         chat.run(message=str(n))
         assert chat.calls.decide.call_args.args[1] == chat.calls.knowledge.call_args.args[1] == history
+    chat.run("support_knowledge", message="4")
+    history = chat.calls.decide.call_args.args[1]
+    assert history == chat.calls.knowledge.call_args.args[1] == [NOTE, *pair(3)]
+    chat.calls.support.assert_called_once_with("4", history, chat.ctx)
     chat.ctx = chat.context()
     chat.run()
     assert chat.calls.decide.call_args.args[1] == []

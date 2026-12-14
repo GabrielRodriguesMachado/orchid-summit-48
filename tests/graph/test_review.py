@@ -27,6 +27,8 @@ def test_req_s08_09_agents_run_in_plan_order(chat, route):
     assert result.agents == (["support", "knowledge"] if both else ["knowledge"])
     assert result.sources.count("https://shared") == 1
     assert [name for name, _, _ in chat.calls.mock_calls if name in ("support", "knowledge")] == result.agents
+    if both:
+        chat.calls.support.assert_called_once_with("question", [], chat.ctx)
     chat.calls.knowledge.assert_called_once_with(
         "question", [], chat.ctx, findings="support draft" if both else None, web=route == "general"
     )

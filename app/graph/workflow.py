@@ -336,12 +336,7 @@ def _supervisor(
             metrics.add_event("partial_answer")
     elif step == "replan":
         route = verdict.route
-        if (
-            not state["replanned"]
-            and route in ("knowledge", "general", "support", "support_knowledge")
-            and route != state["route"]
-            and monotonic() < state["deadline"]
-        ):
+        if not state["replanned"] and route is not None and route != state["route"] and monotonic() < state["deadline"]:
             _cancel(state, runtime.context)
             metrics.add_event("replanned")
             update.update(_new_plan(), route=route, replanned=True)
@@ -440,12 +435,7 @@ def _human_service(state: State, runtime: Runtime[RequestContext]) -> Command[Li
 
 def _ticket(ticket_id: str, context: RequestContext) -> Ticket:
     ticket = handoff.get_ticket(ticket_id)
-    if (
-        not ticket
-        or ticket.ticket_id != ticket_id
-        or ticket.user_id != context.user_id
-        or ticket.conversation_id != context.conversation_id
-    ):
+    if not ticket or ticket.user_id != context.user_id or ticket.conversation_id != context.conversation_id:
         raise ValueError("Invalid service ticket")
     return ticket
 

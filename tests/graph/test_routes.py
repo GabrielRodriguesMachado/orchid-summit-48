@@ -142,6 +142,10 @@ def test_req_s08_36_action_reply_opens_the_ticket_that_was_asked(chat, human, ro
         assert result == GraphResult(text + "\n\n<handoff_opened>", ["escalation"], [], "T1")
         assert f.escalation.call_args.args == (chat.ctx, TicketBrief("merchant_request", "question", route, [], "pt"))
         assert f.escalation.call_args.kwargs["draft"] == text
+        assert f.escalation.call_args.kwargs["dialogue"] == [
+            "merchant: question",
+            "assistant: final support draft\n\n<action_proposed>",
+        ]
         f.add_event.assert_called_once_with("escalated")
     else:
         assert result == GraphResult(text, [], [], None)
