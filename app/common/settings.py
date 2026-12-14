@@ -1,4 +1,3 @@
-import base64
 import math
 import os
 import re
@@ -59,8 +58,7 @@ def get_settings() -> Settings:
         Fernet(settings.pii_encryption_key)
     except ValueError:
         raise ValueError("PII_ENCRYPTION_KEY must be a Fernet key") from None
-    public = settings.auth_public_key
-    if not re.fullmatch(r"[A-Za-z0-9_-]{43}", public) or len(base64.urlsafe_b64decode(public + "=")) != 32:
+    if not re.fullmatch(r"[A-Za-z0-9_-]{43}", settings.auth_public_key):
         raise ValueError("AUTH_PUBLIC_KEY must encode 32 bytes in unpadded URL-safe base64")
     if settings.history_max_messages < 4:
         raise ValueError("HISTORY_MAX_MESSAGES must be at least 4")
