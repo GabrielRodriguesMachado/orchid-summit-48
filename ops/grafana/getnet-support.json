@@ -1,0 +1,225 @@
+{
+  "uid": "getnet-support",
+  "title": "Getnet support",
+  "schemaVersion": 41,
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Chat requests per minute by route",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (route) (rate(getnet_chat_requests_total{kind=\"chat\"}[5m])) * 60"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Chat latency p50 and p95 (seconds)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.5, sum by (le) (rate(getnet_chat_latency_seconds_bucket[5m])))"
+        },
+        {
+          "refId": "B",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(getnet_chat_latency_seconds_bucket[5m])))"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Chat error rate",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(getnet_chat_requests_total{kind=\"chat\", outcome=\"error\"}[5m])) / sum(rate(getnet_chat_requests_total{kind=\"chat\"}[5m]))"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Refused, escalated, repaired and unconfirmed per minute",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (event) (rate(getnet_chat_events_total{event=~\"refused|escalated|repaired|unconfirmed\"}[5m])) * 60"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Supervisor verdicts per minute",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (event) (rate(getnet_chat_events_total{event=~\"verdict_.*|supervisor_failure\"}[5m])) * 60"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Model cost per hour (USD)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(getnet_model_cost_usd_total[1h])) * 3600"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "HTTP responses per minute by status",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (status) (rate(getnet_http_responses_total[5m])) * 60"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Open tickets",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "getnet_open_tickets"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "Longest ticket wait for an attendant (minutes)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 32,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "getnet_oldest_ticket_wait_seconds / 60"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "title": "Clarifications, partial answers, attendant offers, merchant exits and Router fallbacks per minute",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 32,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (event) (rate(getnet_chat_events_total{event=~\"clarified|partial_answer|handoff_offered|handoff_left|router_fallback\"}[5m])) * 60"
+        }
+      ]
+    }
+  ]
+}
