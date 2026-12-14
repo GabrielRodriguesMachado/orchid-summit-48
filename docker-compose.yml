@@ -1,4 +1,12 @@
 name: getnet-support-agents
+x-app: &app
+  build: .
+  image: getnet-support-agents:local
+  env_file: .env
+  environment:
+    DATABASE_URL: postgresql://getnet:getnet@db:5432/getnet
+    AUTH_PRIVATE_KEY: ""
+
 services:
   db:
     image: pgvector/pgvector:0.8.7-pg17
@@ -16,5 +24,44 @@ services:
       interval: 1s
       timeout: 3s
       retries: 30
+  migrate:
+    <<: *app
+    command: python -m app.cli migrate
+    restart: "no"
+    healthcheck: {disable: true}
+    depends_on:
+      db:
+        condition: service_healthy
+  seed:
+    <<: *app
+    command: python -m app.cli seed
+    restart: "no"
+    healthcheck: {disable: true}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+  ingest:
+    <<: *app
+    command: python -m app.cli ingest
+    restart: "no"
+    healthcheck: {disable: true}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+  app:
+    <<: *app
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+      ingest:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+    stop_grace_period: 90s
 volumes:
   db-data:
