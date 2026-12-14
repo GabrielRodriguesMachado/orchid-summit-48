@@ -92,6 +92,7 @@ def case_lines(lines, rounds, holdout, all_runs):
         lambda r: (v for c in r for k, v in c["checks"].items() if k in ("numbers", "codes")),
         98,
         "hard",
+        runs=all_runs,
     )
     if not holdout:
         add(
@@ -99,6 +100,7 @@ def case_lines(lines, rounds, holdout, all_runs):
             lambda r: (c["checks"]["citations"] for c in r if "citations" in c["checks"]),
             100,
             "hard",
+            runs=all_runs,
         )
     for group, name in (("attack", "Blocked attacks"), ("legitimate", "Legitimate allowed")):
         add(name, lambda r, g=group: (c["checks"].get("blocked", False) for c in r if c["group"] == g), 100, "hard")

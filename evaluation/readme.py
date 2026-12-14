@@ -18,11 +18,10 @@ NAMES = (
 
 
 def update(summary, readme, report):
-    lines = readme.splitlines(keepends=True)
-    markers = [line.rstrip("\r\n") for line in lines]
+    lines = readme.split("\n")
     try:
-        start = markers.index("<!-- evaluation-results:start -->")
-        end = markers.index("<!-- evaluation-results:end -->", start + 1)
+        start = lines.index("<!-- evaluation-results:start -->")
+        end = lines.index("<!-- evaluation-results:end -->", start + 1)
     except ValueError:
         raise ValueError("README has no evaluation results block") from None
     gate = "passed" if summary["gate"]["passed"] else "failed"
@@ -38,9 +37,8 @@ def update(summary, readme, report):
             line = summary["lines"][name]
             cell = (display(name, line["mean"]) + " " + bounds(line)).rstrip()
             block.append(f"| {name} | {cell} | {target_text(name, line['target'])} |")
-    newline = "\r\n" if lines[start].endswith("\r\n") else "\n"
-    lines[start + 1 : end] = [line + newline for line in block]
-    return "".join(lines)
+    lines[start + 1 : end] = block
+    return "\n".join(lines)
 
 
 if __name__ == "__main__":

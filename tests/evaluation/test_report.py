@@ -18,6 +18,20 @@ def lines(rounds):
     return {line.name: line for line in tables(rounds, [], [], [])["Rounds"]}
 
 
+@pytest.mark.parametrize(
+    ("check", "name"),
+    [("numbers", "Numbers and codes"), ("codes", "Numbers and codes"), ("citations", "Citation markers")],
+)
+def test_req_s17_16_judge_error_keeps_code_checks(check, name):
+    row = [case(judge_error=False)] * 19 + [case(judge_error=True, checks={check: False})]
+    sections = tables([row], [], [], [])
+    result = report.summary(RUN, sections)
+    assert result["lines"]["Cases"]["mean"] == 100
+    assert result["lines"][ERRORS]["mean"] == 5
+    assert result["gate"] == {"passed": False, "failed": [name]}
+    assert f"| {name} | **0 of 1 (0.0%)**" in table("Rounds", sections["Rounds"])
+
+
 def test_req_s17_22_report_layout():
     row = [
         case("scenario", steps=[route("general", "general")]),

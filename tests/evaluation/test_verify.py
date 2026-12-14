@@ -93,12 +93,14 @@ def test_req_s17_38_verify_checks_bundles_tables_and_latest(bundle, fake, damage
     assert damage in capsys.readouterr().out
 
 
-@pytest.mark.parametrize("damage", ["Commit", "Start time", "round-9", "duplicate"])
+@pytest.mark.parametrize("damage", ["Commit", "Start time", "round-9", "summary.json.lines.Cases", "duplicate"])
 def test_req_s17_38_verify_checks_header_rounds_and_case_ids(bundle, damage, capsys):
     path = bundle / "round-1.json"
     report = bundle.with_suffix(".md")
     if damage == "round-9":
         path.rename(bundle / "round-9.json")
+    elif damage == "summary.json.lines.Cases":
+        path.unlink()
     elif damage == "duplicate":
         path.write_text(json.dumps(json.loads(path.read_text()) * 2))
     else:

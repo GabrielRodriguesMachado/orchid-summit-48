@@ -82,8 +82,6 @@ def verify(path):
             if key in ids:
                 errors.append(f"{name} duplicate case {key}")
             ids.add(key)
-    if not rounds and "Cases" in data["summary"]["lines"]:
-        errors.append("missing round-1.json")
     run = data["run"]
     sections = report.tables([data[n] for n in rounds], data["conversations"], data["retrieval"], data["selftest"])
     result = report.summary(run, sections)
