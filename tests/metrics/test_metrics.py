@@ -13,7 +13,7 @@ import pytest
 from langchain.agents import create_agent
 from langchain_core.messages import AIMessage
 from langchain_core.tools import tool
-from langgraph.graph import END, START, StateGraph
+from langgraph.graph import START, StateGraph
 from prometheus_client import REGISTRY, CollectorRegistry, generate_latest
 from psycopg import sql
 
@@ -70,34 +70,48 @@ class State(TypedDict):
     count: int
 
 
-def test_req_s14_02_step_comes_from_graph_node(scripted_model, conversation_id):
+@pytest.fixture
+def support_graph(scripted_model, monkeypatch):
+    clock = Mock(return_value=0)
+    monkeypatch.setattr(collector, "perf_counter", clock)
+
     @tool
     def lookup() -> str:
         """Look up the account."""
+        clock.return_value += 1
         return "done"
 
     first = message()
     first.tool_calls = [{"name": "lookup", "args": {}, "id": "one", "type": "tool_call"}]
-    agent = create_agent(scripted_model([first, message()]), tools=[lookup])
+    agent = create_agent(scripted_model([first, message(), first, message()]), tools=[lookup])
     voice = scripted_model([AIMessage("answer", response_metadata={"model": "claude-haiku-5-5"})])
 
     def support(state):
         agent.invoke({"messages": [("user", "question")]})
-        return state
+        if state["count"]:
+            clock.return_value += 1
+            raise ValueError("failed")
+        return {"count": 1}
 
     def personality(state):
+        clock.return_value += 0.5
         voice.invoke("question")
         return state
 
     graph = StateGraph(State)
     graph.add_sequence([support, personality])
+    return graph, clock
+
+
+def test_req_s14_02_step_comes_from_graph_node(support_graph, conversation_id):
+    graph, _ = support_graph
     graph.add_edge(START, "support")
     with metrics.collect("api") as usage:
         graph.compile().invoke({"count": 0})
     steps = save(conversation_id, usage)["steps"]
     assert set(steps) == {"support", "personality"}
     assert steps["support"] == dict(
-        latency_ms=usage.node_ms["support"],
+        latency_ms=1000,
         model_calls=2,
         input_tokens=20,
         output_tokens=8,
@@ -105,7 +119,7 @@ def test_req_s14_02_step_comes_from_graph_node(scripted_model, conversation_id):
         models=["gpt-6-luna"],
     )
     assert steps["personality"] == dict(
-        latency_ms=usage.node_ms["personality"],
+        latency_ms=500,
         model_calls=1,
         input_tokens=0,
         output_tokens=0,
@@ -128,26 +142,17 @@ def test_req_s14_02_fallback_chat_call_counts_once(scripted_model):
     assert (call.input_tokens, call.output_tokens) == (10, 4)
 
 
-def test_req_s14_03_step_latency_from_node_runs(monkeypatch, conversation_id):
-    clock = Mock(return_value=0)
-    monkeypatch.setattr(collector, "perf_counter", clock)
-
-    def support(state):
-        clock.return_value += state["count"] + 1
-        metrics.add_model_usage("support", "gpt-6-luna", 10, 10, 20)
-        if state["count"]:
-            raise ValueError("failed")
-        return {"count": 1}
-
-    graph = StateGraph(State)
+def test_req_s14_03_step_latency_from_node_runs(support_graph, conversation_id):
+    graph, clock = support_graph
 
     def prepare(state):
         clock.return_value += 0.25
         return state
 
-    graph.add_sequence([prepare, support])
+    graph.add_node(prepare)
+    graph.add_edge("prepare", "support")
     graph.add_edge(START, "prepare")
-    graph.add_conditional_edges("support", lambda state: "support" if state["count"] else END)
+    graph.add_edge("personality", "support")
     with metrics.collect("api") as usage:
         metrics.add_model_usage("route", "gpt-6-luna", 10, 5, 300)
         with pytest.raises(ValueError, match="failed"):
@@ -156,6 +161,7 @@ def test_req_s14_03_step_latency_from_node_runs(monkeypatch, conversation_id):
     assert steps["prepare"] == dict(
         latency_ms=250, model_calls=0, input_tokens=0, output_tokens=0, cost_usd=0, models=[]
     )
+    assert set(steps) == {"prepare", "support", "personality", "route"}
     assert steps["support"]["latency_ms"] == 3000
     assert steps["route"]["latency_ms"] == 300
 
@@ -407,8 +413,12 @@ def test_req_s14_14_totals_have_percentiles_and_rates(conversation_id, period):
     save(conversation_id, usage, outcome="error")
     with metrics.collect("api") as known:
         metrics.add_model_usage("search", "tavily-search", 0, 0, 0)
-    for latency in (200, 300, 4000):
-        save(conversation_id, known, latency)
+    save(conversation_id, known, 200)
+    save(conversation_id, known, 300)
+    thirds = metrics.conversation(conversation_id)["totals"]
+    for name in ("error_rate", "refusal_rate", "unconfirmed_rate", "repair_rate", "escalation_rate"):
+        assert thirds[name] == 0.3333
+    save(conversation_id, known, 4000)
     totals = metrics.conversation(conversation_id)["totals"]
     assert totals == dict(
         requests=4,
@@ -443,12 +453,15 @@ def test_req_s14_14_totals_have_percentiles_and_rates(conversation_id, period):
             "handoff_left",
         ):
             metrics.add_event(event)
-    for usage in (extra, known, known, known):
-        row = save(conversation_id, usage)
+    for usage, kind in ((extra, "chat"), (known, "chat"), (known, "chat"), (known, "human_service")):
+        row = save(conversation_id, usage, kind=kind)
         with connection() as conn:
             conn.execute("UPDATE request_metrics SET created_at=%s WHERE request_id=%s", (period[0], row["request_id"]))
-    totals = metrics.summary(*period)["totals"]
+    report = metrics.summary(*period)
+    thirds = report["by_kind"]["chat"]
+    totals = report["totals"]
     for name in ("clarify_rate", "partial_answer_rate", "handoff_offer_rate", "router_fallback_rate"):
+        assert thirds[name] == 0.3333
         assert totals[name] == 0.25
     assert totals["handoff_exits"] == 2
 
