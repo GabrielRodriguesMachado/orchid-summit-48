@@ -285,10 +285,12 @@ def test_req_s19_15_id_of_the_evidence_is_a_citation_marker():
 
 
 def test_req_s19_18_web_rate_without_a_mark():
-    result = '[{"text": "USD/BRL: 5,7404 -0,0121 Dec 11 | 12/14 Monday 6.179. Max 31,5 °C, rain 2,5 mm, 1.212.50"}]'
+    result = (
+        '[{"text": "USD/BRL: 5,7404 -0,0121 Dec 11 | 12/14 Monday 6.179. Max 31,5 °C, rain 2,5 mm, 17,5 km, 1.212.50"}]'
+    )
     evidence = [f"search_web: {result}"]
     assert verify("R$ 5,7404, R$ 5,74, R$ 6,18 and US$ 6,18", evidence) == []
-    for amount in ("R$ 5,80", "R$ 12", "R$ 31,50", "R$ 2,50", "R$ 1.212,50"):
+    for amount in ("R$ 5,80", "R$ 12", "R$ 31,50", "R$ 2,50", "R$ 17,50", "R$ 1.212,50"):
         assert verify(amount, evidence) == [f"amount: {amount}"]
     for tool in ("search_knowledge_base", "get_recent_transactions"):
         assert verify("R$ 5,7404", [f"{tool}: {result}"]) == ["amount: R$ 5,7404"]
@@ -300,6 +302,8 @@ def test_req_s19_18_web_rate_without_a_mark():
 def test_req_s19_16_unit_of_an_exchange_rate():
     evidence = ["search_web: Euro PTAX R$ 6,1901"]
     assert verify("€1 = R$ 6,19 and US$ 1,00", evidence) == []
+    for amount in ("US$ 1.000", "€ 1,000"):
+        assert verify(f"{amount} e R$ 6,19", evidence) == [f"amount: {amount}"]
     assert verify("R$ 1 and € 2", evidence) == ["amount: R$ 1", "amount: € 2"]
     assert verify("A mensalidade custa US$ 1.", evidence) == ["amount: US$ 1"]
     assert verify("US$ 1 e USD 1,00", evidence) == ["amount: US$ 1", "amount: USD 1,00"]

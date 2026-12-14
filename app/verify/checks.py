@@ -86,7 +86,7 @@ def _amount_problems(text: str, evidence: Sequence[str], known: Sequence[str]) -
     return [
         f"amount: {raw}"
         for raw, currency, values in written
-        if not (exchange and currency != "BRL" and 1 in values) and not _supported(values, amounts[currency])
+        if not (exchange and currency != "BRL" and values == [1]) and not _supported(values, amounts[currency])
     ]
 
 
