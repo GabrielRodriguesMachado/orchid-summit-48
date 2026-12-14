@@ -36,7 +36,7 @@ def store(tmp_path, monkeypatch, unique_user_id):
     embeddings.client.create.return_value = SimpleNamespace(
         data=[SimpleNamespace(embedding=vector())], usage=SimpleNamespace(prompt_tokens=7)
     )
-    monkeypatch.setattr(index, "_embeddings", lambda: embeddings)
+    monkeypatch.setattr(index, "OpenAIEmbeddings", Mock(return_value=embeddings))
     settings = replace(get_settings(), rag_min_relevance=0.5, rag_top_k=5, embedding_model="text-embedding-3-small")
     monkeypatch.setattr(index, "get_settings", lambda: settings)
     with connection() as conn:
@@ -210,9 +210,12 @@ def test_req_s03_13_filter_request(store):
         assert question.instructions.endswith("Passage:\n" + letter)
 
 
-def test_req_s03_14_threshold_and_missing_answers(store):
+def test_req_s03_14_threshold_and_missing_answers(store, monkeypatch):
     insert([(letter, vector(), "portuguese") for letter in "ABCD"])
     assert texts("query", 0.5, 0.49, 0.9) == ["C", "A"]
+    settings = replace(index.get_settings(), rag_min_relevance=0.9)
+    monkeypatch.setattr(index, "get_settings", lambda: settings)
+    assert texts("query", 0.5, 0.49, 0.9) == ["C"]
 
 
 def test_req_s03_15_kept_chunks_by_probability(candidates):
@@ -247,6 +250,16 @@ def test_req_s03_17_errors_propagate_and_log_has_no_query(candidates, store, cap
     with pytest.raises(RuntimeError, match="embedding"):
         search(query, client=client)
     assert all(query not in str(vars(r)) for r in caplog.records)
+
+
+def test_req_s03_18_default_clients_use_configured_timeout_and_one_retry(candidates, monkeypatch):
+    settings = replace(index.get_settings(), embedding_model="other", model_timeout_seconds=7)
+    monkeypatch.setattr(index, "get_settings", lambda: settings)
+    factory = Mock(return_value=decisions(1))
+    monkeypatch.setattr(index, "OpenAIDecisions", factory)
+    search("query")
+    index.OpenAIEmbeddings.assert_called_once_with(model="other", timeout=7, max_retries=1)
+    factory.assert_called_once_with(model="gpt-6-luna", timeout=7, max_retries=1)
 
 
 def test_req_s03_18_parallel_first_searches(candidates):
