@@ -1,3 +1,5 @@
+import re
+
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage
 
@@ -28,8 +30,9 @@ def test_req_s07_01_integration_rewrite_transaction(expected, question, amount, 
         assert part in answer
     assert any(word in answer.lower() for word in status)
     assert "http" not in answer.lower()
-    assert answer.index("1.") < answer.index("2.") < answer.index("3.") < answer.index("4002-4000")
-    assert "4." not in answer
+    steps = list(re.finditer(r"^\s*(\d+)\.", answer, re.MULTILINE))
+    assert [step.group(1) for step in steps] == ["1", "2", "3"]
+    assert steps[2].end() < answer.index("4002-4000")
 
 
 @pytest.mark.parametrize(
