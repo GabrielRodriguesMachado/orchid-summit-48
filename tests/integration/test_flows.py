@@ -20,10 +20,13 @@ def test_req_s10_01_stack_answers_health(client):
 
 
 def test_req_s10_02_merchant_starts_clean(client):
+    query = "SELECT 1 FROM conversations WHERE user_id='cliente1988'"
     chat(client, "Hi")
+    with connection() as db:
+        assert db.execute(query).fetchone() is not None
     erase(client, "cliente1988")
     with connection() as db:
-        assert db.execute("SELECT 1 FROM conversations WHERE user_id='cliente1988'").fetchone() is None
+        assert db.execute(query).fetchone() is None
 
 
 def test_req_s10_04_access_rules(client):

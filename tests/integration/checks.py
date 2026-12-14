@@ -49,7 +49,10 @@ def check_deposit(text: str, deposit: date):
     month = deposit.strftime("%B")
     name = rf"(?:{month}|{month[:3]}\.?)"
     day = rf"0?{deposit.day}"
-    assert re.search(rf"\b(?:{name}\s+{day}|{day}\s+{name}|{day}/0?{deposit.month})\b", text, re.I)
+    english_day = rf"{day}(?:st|nd|rd|th)?"
+    assert re.search(
+        rf"\b(?:{name}\s+{english_day}|{english_day}\s+(?:of\s+)?{name}|{day}/0?{deposit.month})\b", text, re.I
+    )
 
 
 def check_decline(text):
