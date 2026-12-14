@@ -110,8 +110,7 @@ async def _run_to_completion[T](func: Callable[..., T], *args: object) -> T:
         except asyncio.CancelledError:
             cancelled = True
     if cancelled:
-        if not task.cancelled():
-            task.exception()
+        task.exception()
         raise asyncio.CancelledError
     return task.result()
 

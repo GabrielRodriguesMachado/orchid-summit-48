@@ -157,6 +157,27 @@ async def test_req_s12_05_waiting_calls_hold_no_connection(user, other, configur
     await asyncio.gather(*waiters)
 
 
+@pytest.mark.usefixtures("fresh_pool")
+async def test_req_s12_05_retry_returns_the_only_connection(user, other, configure, monkeypatch):
+    configure(database_pool_size=1, turn_wait_seconds=2)
+    waiting = asyncio.Event()
+    sleep = asyncio.sleep
+
+    async def signal_retry(delay):
+        if asyncio.current_task() is waiter:
+            waiting.set()
+        await sleep(delay)
+
+    monkeypatch.setattr(admission, "TURN_RETRY_SECONDS", 1)
+    monkeypatch.setattr(asyncio, "sleep", signal_retry)
+    with external_turn(user):
+        waiter = asyncio.create_task(gate.run_in_turn(user, int))
+        await asyncio.wait_for(waiting.wait(), 1)
+        assert await asyncio.wait_for(gate.run_in_turn(other, int), 0.5) == 0
+        assert not waiter.done()
+    await waiter
+
+
 async def test_req_s12_06_busy_after_wait_limit(user, configure):
     configure(turn_wait_seconds=1)
     with external_turn(user):
