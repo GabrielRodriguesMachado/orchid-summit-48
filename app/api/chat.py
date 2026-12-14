@@ -130,12 +130,8 @@ def _answer(body: ChatRequest, context: RequestContext, ticket: Ticket | None, k
 
 def _save(context: RequestContext, kind: MetricsKind, usage: metrics.Usage, start: datetime, outcome: Outcome) -> int:
     latency = int((datetime.now(UTC) - start).total_seconds() * 1000)
-    args = (context.request_id, context.conversation_id, kind, usage, latency)
     try:
-        if outcome == "error":
-            metrics.save(*args, outcome="error")
-        else:
-            metrics.save(*args)
+        metrics.save(context.request_id, context.conversation_id, kind, usage, latency, outcome=outcome)
     except Exception as error:
         logger.error("metrics_save_failed", extra={"error_type": type(error).__name__})
     return latency
