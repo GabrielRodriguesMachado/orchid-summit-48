@@ -178,7 +178,7 @@ def test_req_s05_06_transactions_parameters_and_result(context, read, fakes):
         call(context.user_id, start_date=DAY, end_date=NEXT, status="declined", limit=15),
         call(context.user_id, start_date=None, end_date=None, status=None, limit=10),
     ]
-    assert data == {
+    expected = {
         "timezone": TIMEZONE_LABEL,
         "transactions": [
             {
@@ -192,6 +192,7 @@ def test_req_s05_06_transactions_parameters_and_result(context, read, fakes):
         ],
         "totals": [],
     }
+    assert json.dumps(data) == json.dumps(expected)
 
 
 @pytest.mark.parametrize(
@@ -247,14 +248,15 @@ def records(fakes, context):
 
 
 def test_req_s05_08_terminal_result(read, records):
-    assert read("get_terminal_status") == {
+    expected = {
         "timezone": TIMEZONE_LABEL,
         "terminals": [{"model": "Get Clássica", "connection_status": "offline", "last_contact": LOCAL}],
     }
+    assert json.dumps(read("get_terminal_status")) == json.dumps(expected)
 
 
 def test_req_s05_09_first_five_tickets_without_private_fields(read, records):
-    assert read("get_support_tickets") == {
+    expected = {
         "timezone": TIMEZONE_LABEL,
         "tickets": [
             {"ticket_id": "GN-0", "status": "open", "opened_at": LOCAL, "closed_at": None, "summary": None},
@@ -270,10 +272,11 @@ def test_req_s05_09_first_five_tickets_without_private_fields(read, records):
             ],
         ],
     }
+    assert json.dumps(read("get_support_tickets")) == json.dumps(expected)
 
 
 def test_req_s05_10_service_request_result(read, records):
-    assert read("get_service_requests") == {
+    expected = {
         "timezone": TIMEZONE_LABEL,
         "service_requests": [
             {
@@ -285,6 +288,7 @@ def test_req_s05_10_service_request_result(read, records):
             }
         ],
     }
+    assert json.dumps(read("get_service_requests")) == json.dumps(expected)
 
 
 @pytest.mark.parametrize("name", READS)
@@ -350,7 +354,8 @@ def test_req_s05_17_transaction_totals_cover_rows_beyond_the_limit(context, read
     fakes.recent_transactions.return_value = [approved, replace(approved, transaction_id="second")]
     fakes.transaction_totals.return_value = [TransactionTotal(DAY, "approved", 21, Decimal("2100.00"))]
     data = read("get_recent_transactions", start_date=DAY.isoformat(), end_date=NEXT.isoformat(), limit=2)
-    assert data["totals"] == [{"date": "2026-12-01", "status": "approved", "transactions": 21, "total": "2100.00"}]
+    expected = [{"date": "2026-12-01", "status": "approved", "transactions": 21, "total": "2100.00"}]
+    assert json.dumps(data["totals"]) == json.dumps(expected)
     read("get_recent_transactions", end_date=NEXT.isoformat())
     read("get_recent_transactions", start_date=DAY.isoformat())
     fakes.recent_transactions.return_value = [replace(SALE, created_at=STAMP + timedelta(days=1)), SALE]
