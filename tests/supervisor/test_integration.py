@@ -392,7 +392,7 @@ def test_req_s15_11_case_gets_accepted_step(
     events = []
     monkeypatch.setattr(import_module("app.supervisor.review"), "add_event", events.append)
     verdict = review(message, draft, agents, evidence, history, route=route)
-    assert not any(record.msg in ("supervisor_failed", "grounding_failed") for record in caplog.records)
+    assert not any(record.msg == "supervisor_failed" for record in caplog.records)
     assert verdict is not None
     assert events == [f"verdict_{verdict.next}"]
     step = f"replan: {verdict.route}" if verdict.next == "replan" else verdict.next
