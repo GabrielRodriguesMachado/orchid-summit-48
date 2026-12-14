@@ -1,6 +1,7 @@
 from contextlib import nullcontext
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
+from unittest.mock import Mock
 from uuid import UUID, uuid4
 from zoneinfo import ZoneInfo
 
@@ -393,6 +394,18 @@ def test_req_s02_15_seed_respects_local_midnight(sample_db, monkeypatch, now, co
     assert (row.status, row.created_at) == ("declined", decline)
 
 
+def test_req_s02_15_seed_crosses_midnight(sample_db, monkeypatch):
+    midnight = local(0)
+    clock = iter([midnight - timedelta(microseconds=1), midnight])
+    monkeypatch.setattr(queries, "local_now", lambda: next(clock))
+    monkeypatch.setattr(queries, "local_today", lambda: next(clock, midnight).date())
+    accounts.seed()
+    (declined,) = accounts.recent_transactions("cliente1988", status="declined")
+    assert declined.created_at == midnight
+    assert accounts.terminal_status("cliente2024")[0].last_seen_at == midnight
+    check_sales("cliente2024", "debit", [(15, 100, "99.00")])
+
+
 def test_req_s02_17_seed_copies(sample_db):
     accounts.seed()
     check_smart("cliente1988-e3")
@@ -405,10 +418,13 @@ def test_req_s02_17_seed_copies(sample_db):
     ).fetchone() == (50,)
 
 
-def test_req_s02_18_seed_is_repeatable(user, sample_db):
+def test_req_s02_18_seed_is_repeatable(user, sample_db, monkeypatch):
     terminal(user)
     deposit(user, 97, transaction=sale(user))
+    open_connection = Mock(wraps=queries.connection)
+    monkeypatch.setattr(queries, "connection", open_connection)
     accounts.seed()
+    open_connection.assert_called_once_with()
     copy = "cliente1988-e4"
     sample_db.execute("UPDATE receivables SET amount=1 WHERE receivable_id=%s", ("deposit-sale-0-" + copy,))
     assert sum(r.amount for r in accounts.receivables_schedule(copy)) == Decimal("728.50")

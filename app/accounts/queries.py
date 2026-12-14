@@ -182,9 +182,10 @@ def delete_requests(user_id: str) -> None:
 
 
 def seed() -> None:
+    started = local_now()
     today = local_today()
-    now = local_now()
     midnight = datetime.combine(today, time.min, ZoneInfo(TIMEZONE))
+    now = max(started, midnight)
     yesterday = today - timedelta(days=1)
     tomorrow = today + timedelta(days=1)
     users = [base + (f"-e{i}" if i else "") for base in ("cliente1988", "cliente2024") for i in range(25)]
