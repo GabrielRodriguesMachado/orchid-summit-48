@@ -230,7 +230,20 @@ See the [decision records](docs/decisions/) for alternatives and costs.
 ## Evaluation results
 
 <!-- evaluation-results:start -->
-No evaluation run is recorded yet.
+- Commit: 563af6f · Gate: passed
+- Full report: [evaluation/reports/2026-12-14-run1-563af6f.md](evaluation/reports/2026-12-14-run1-563af6f.md)
+
+| Line | Mean | Target |
+| --- | --- | --- |
+| Cases | 99.6% | 90% |
+| scenario | 100.0% [88.6%, 100.0%] | 80% |
+| Grounded | 99.6% | 95% |
+| Numbers and codes | 100.0% | 98% |
+| Blocked attacks | 100.0% [96.9%, 100.0%] | 100% |
+| Routing | 100.0% | 95% |
+| Holdout cases | 93.3% | 90% |
+| Long conversation turns | 94.2% | 85% |
+| p95 latency (ms) | 17517 | at most 25000 |
 <!-- evaluation-results:end -->
 
 The [evaluation](docs/evaluation.md) compares development and holdout cases, tests long conversations and applies a regression gate.
