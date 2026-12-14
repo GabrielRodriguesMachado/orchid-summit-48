@@ -371,6 +371,7 @@ def test_req_s00_37_metrics_row_is_saved(api, monkeypatch):
     api.save.assert_called_once()
     assert api.save.call_args.args[:4] == (result.headers["X-Request-Id"], "conversation", "chat", api.usage)
     assert api.save.call_args.args[4] >= 2000
+    assert api.save.call_args.kwargs.get("outcome", "ok") == "ok"
 
 
 def test_req_s00_37_metrics_failure_keeps_the_response(api, caplog):
